@@ -58,7 +58,7 @@
         },
         "personName": "={{ $json.Name }}",
         "personEmail": "={{ $json.Email }}",
-        "onlyThem": true,
+        "onlyThem": false,
         "simplify": true
       },
       "id": "link",

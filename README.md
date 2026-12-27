@@ -69,7 +69,7 @@ You can import these from the [examples folder](https://github.com/LLM-preneur/n
 ### 1. Send a proposal when someone asks for one
 
 1. Add an **n8n Form Trigger** with the fields Name and Email. A trigger from your CRM works the same way.
-2. Add **ArtifactSend**, resource **Link**, operation **Create for a Person**. Pick your proposal under **Link**, then map **Name** and **Email** from the form. Turn on **Only This Email Can Open It** if nobody else should read it.
+2. Add **ArtifactSend**, resource **Link**, operation **Create for a Person**. Pick your proposal under **Link**, then map **Name** and **Email** from the form. On the Pro plan, turn on **Only This Email Can Open It** if nobody else should read it.
 3. Add **Gmail** or another email node. Write to the address from the form and put `{{ $json.url }}` in the message.
 
 Each person gets their own link, so each has their own report.
