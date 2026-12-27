@@ -1,0 +1,48 @@
+# Publishes this package to npm when a version tag such as 0.1.0 is pushed.
+#
+# n8n accepts only packages published from GitHub Actions with an npm provenance statement, which this workflow adds.
+#
+# To set up, open the package on npmjs.com, add a trusted publisher under "Publish access" and pick GitHub Actions with
+# owner LLM-preneur, repository n8n-nodes-artifactsend and workflow publish.yml. No token is needed after that.
+# npm offers trusted publishing only for a package that exists. For the very first version, add an NPM_TOKEN secret to
+# this repository, then remove it once the trusted publisher works.
+#
+# To release, run "npm run release" on your machine. It checks, builds, asks for the version, updates the changelog,
+# commits, tags and pushes. The tag starts this workflow.
+
+name: Publish
+
+on:
+  push:
+    tags:
+      - '*.*.*'
+
+jobs:
+  publish:
+    name: Publish to npm
+    runs-on: ubuntu-latest
+
+    permissions:
+      # Needed for the provenance statement and for trusted publishing.
+      id-token: write
+      contents: read
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 'lts/*'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: 'npm ci'
+
+      - name: Release
+        # Runs lint and build again before it publishes.
+        run: |
+          [ -n "$NPM_TOKEN" ] && npm config set //registry.npmjs.org/:_authToken "$NPM_TOKEN"
+          npm run release
+        env:
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}

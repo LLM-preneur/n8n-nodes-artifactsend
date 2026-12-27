@@ -1,0 +1,68 @@
+{
+  "name": "n8n-nodes-artifactsend",
+  "version": "0.1.0",
+  "description": "n8n nodes for ArtifactSend. Share documents as links, see who read them and how far, and know when to follow up.",
+  "license": "MIT",
+  "homepage": "https://artifactsend.com/developers",
+  "keywords": [
+    "n8n-community-node-package",
+    "artifactsend",
+    "document sharing",
+    "data room",
+    "proposal",
+    "pitch deck",
+    "pdf",
+    "follow up"
+  ],
+  "author": {
+    "name": "ArtifactSend",
+    "email": "hello@artifactsend.com",
+    "url": "https://artifactsend.com"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/LLM-preneur/n8n-nodes-artifactsend.git"
+  },
+  "bugs": {
+    "url": "https://github.com/LLM-preneur/n8n-nodes-artifactsend/issues",
+    "email": "hello@artifactsend.com"
+  },
+  "scripts": {
+    "build": "n8n-node build",
+    "build:watch": "tsc --watch",
+    "dev": "n8n-node dev",
+    "lint": "n8n-node lint",
+    "lint:fix": "n8n-node lint --fix",
+    "release": "n8n-node release",
+    "prepublishOnly": "n8n-node prerelease"
+  },
+  "files": [
+    "dist",
+    "!dist/package.json",
+    "!dist/tsconfig.tsbuildinfo"
+  ],
+  "n8n": {
+    "n8nNodesApiVersion": 1,
+    "strict": true,
+    "credentials": [
+      "dist/credentials/ArtifactSendApi.credentials.js"
+    ],
+    "nodes": [
+      "dist/nodes/ArtifactSend/ArtifactSend.node.js",
+      "dist/nodes/ArtifactSend/ArtifactSendTrigger.node.js"
+    ]
+  },
+  "devDependencies": {
+    "@n8n/node-cli": "1.7.4",
+    "eslint": "9.32.0",
+    "prettier": "3.6.2",
+    "release-it": "^21.1.0",
+    "typescript": "5.9.2"
+  },
+  "peerDependencies": {
+    "n8n-workflow": "*"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

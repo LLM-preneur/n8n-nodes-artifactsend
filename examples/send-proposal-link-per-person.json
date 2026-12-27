@@ -1,0 +1,122 @@
+{
+  "name": "Send a proposal with a link for one person",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Send a proposal\nSomeone fills in the form, gets a link of their own by email, and their reading shows in its own report.\n\n1. Share your proposal in ArtifactSend, then pick it in **Create Link for This Person**.\n2. Pick your own credentials in the last two nodes.",
+        "height": 200,
+        "width": 640
+      },
+      "id": "note",
+      "name": "Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "formTitle": "Ask for a proposal",
+        "formDescription": "We send it to your email.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Name",
+              "placeholder": "Dana Lee",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Email",
+              "fieldType": "email",
+              "placeholder": "dana@example.com",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "form",
+      "name": "Proposal Request",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        300
+      ],
+      "webhookId": "3f1c7a52-6a0e-4f0b-9f0a-5b8d1f2c4e61"
+    },
+    {
+      "parameters": {
+        "resource": "link",
+        "operation": "createForPerson",
+        "link": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "personName": "={{ $json.Name }}",
+        "personEmail": "={{ $json.Email }}",
+        "onlyThem": true,
+        "simplify": true
+      },
+      "id": "link",
+      "name": "Create Link for This Person",
+      "type": "n8n-nodes-artifactsend.artifactSend",
+      "typeVersion": 1,
+      "position": [
+        260,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Proposal Request').item.json.Email }}",
+        "subject": "Your proposal",
+        "emailType": "text",
+        "message": "=Hi {{ $('Proposal Request').item.json.Name }},\n\nHere is your proposal.\n{{ $json.url }}\n\nReply here with any question.",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "mail",
+      "name": "Send the Link",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        520,
+        300
+      ],
+      "webhookId": "b1f0c1de-5f0d-4c39-8f0b-0c7f6f1f7a02"
+    }
+  ],
+  "connections": {
+    "Proposal Request": {
+      "main": [
+        [
+          {
+            "node": "Create Link for This Person",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Link for This Person": {
+      "main": [
+        [
+          {
+            "node": "Send the Link",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}
