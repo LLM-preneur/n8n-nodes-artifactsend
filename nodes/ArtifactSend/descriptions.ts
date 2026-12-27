@@ -166,6 +166,12 @@ export const properties: INodeProperties[] = [
 				description: 'Retrieve who read a link, for how long and how far',
 			},
 			{
+				name: 'Replace Document',
+				value: 'replace',
+				action: 'Replace document behind a link',
+				description: 'Put a new version behind a link you already sent, so the link stays the same',
+			},
+			{
 				name: 'Share',
 				value: 'share',
 				action: 'Share document as link',
@@ -270,15 +276,15 @@ export const properties: INodeProperties[] = [
 	linkField({ resource: ['dataRoom'], operation: ['addDocument'] }),
 	linkField({
 		resource: ['link'],
-		operation: ['createForPerson', 'get', 'getReport', 'turnOff', 'update'],
+		operation: ['createForPerson', 'get', 'getReport', 'replace', 'turnOff', 'update'],
 	}),
 
-	// ---- Link: Share
+	// ---- Link: Share and Replace Document
 	{
 		displayName: 'What to Share',
 		name: 'contentType',
 		type: 'options',
-		displayOptions: { show: { resource: ['link'], operation: ['share'] } },
+		displayOptions: { show: { resource: ['link'], operation: ['replace', 'share'] } },
 		options: [
 			{
 				name: 'File',
@@ -301,7 +307,9 @@ export const properties: INodeProperties[] = [
 		type: 'string',
 		default: 'data',
 		required: true,
-		displayOptions: { show: { resource: ['link'], operation: ['share'], contentType: ['file'] } },
+		displayOptions: {
+			show: { resource: ['link'], operation: ['replace', 'share'], contentType: ['file'] },
+		},
 		hint: 'The name of the input binary field with the file to share',
 	},
 	{
@@ -311,7 +319,9 @@ export const properties: INodeProperties[] = [
 		typeOptions: { rows: 6 },
 		default: '',
 		required: true,
-		displayOptions: { show: { resource: ['link'], operation: ['share'], contentType: ['html'] } },
+		displayOptions: {
+			show: { resource: ['link'], operation: ['replace', 'share'], contentType: ['html'] },
+		},
 		description: 'A complete HTML page',
 	},
 	{
@@ -322,7 +332,7 @@ export const properties: INodeProperties[] = [
 		default: '',
 		required: true,
 		displayOptions: {
-			show: { resource: ['link'], operation: ['share'], contentType: ['markdown'] },
+			show: { resource: ['link'], operation: ['replace', 'share'], contentType: ['markdown'] },
 		},
 		description: 'It becomes a clean page with headings, tables and code',
 	},
@@ -333,7 +343,9 @@ export const properties: INodeProperties[] = [
 		default: '',
 		required: true,
 		placeholder: 'e.g. https://example.com/proposal.pdf',
-		displayOptions: { show: { resource: ['link'], operation: ['share'], contentType: ['url'] } },
+		displayOptions: {
+			show: { resource: ['link'], operation: ['replace', 'share'], contentType: ['url'] },
+		},
 		description: 'ArtifactSend fetches it once and keeps a copy, up to 100 MB',
 	},
 	{
@@ -388,6 +400,35 @@ export const properties: INodeProperties[] = [
 				default: '',
 				placeholder: 'e.g. Proposal for Dana',
 				description: 'What readers see. Leave it empty to use the title of the document.',
+			},
+		],
+	},
+
+	// ---- Link: Replace Document
+	{
+		displayName: 'Additional Fields',
+		name: 'replaceFields',
+		type: 'collection',
+		placeholder: 'Add Field',
+		default: {},
+		displayOptions: { show: { resource: ['link'], operation: ['replace'] } },
+		options: [
+			{
+				displayName: 'File Name',
+				name: 'fileName',
+				type: 'string',
+				default: '',
+				placeholder: 'e.g. report.pdf',
+				description:
+					'With its extension. Leave it empty to use the name the file already has. Only for a file.',
+			},
+			{
+				displayName: 'Title',
+				name: 'title',
+				type: 'string',
+				default: '',
+				placeholder: 'e.g. Report, week 52',
+				description: 'What readers see. Leave it empty to use the title of the new document.',
 			},
 		],
 	},

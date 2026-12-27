@@ -30,6 +30,7 @@ The key acts as you, in the space you have open in ArtifactSend. To use the trig
 | Link | Get | Returns a link and its settings. |
 | Link | Get Many | Returns your links, newest first. You can filter by words in the title. |
 | Link | Get Report | Returns who read a link, for how long, how far, and what they downloaded. |
+| Link | Replace Document | Puts a new version behind a link you already sent. The link stays the same, also the links you made for one person. |
 | Link | Update | Changes who can open a link, when it closes, downloads, the title or the folder, or turns it on again. |
 | Link | Turn Off | Closes a link so nobody can open it. Its report stays. |
 | Data Room | Create | Creates one link for several documents, with folders and an agreement visitors accept first. |
@@ -63,7 +64,7 @@ An event has the link or data room, the reader (`null` when the link does not as
 
 ## Example workflows
 
-You can import the first two from the [examples folder](https://github.com/LLM-preneur/n8n-nodes-artifactsend/tree/main/examples). In n8n, open a new workflow, select **Import from file** in the menu, then pick your own credentials.
+You can import these from the [examples folder](https://github.com/LLM-preneur/n8n-nodes-artifactsend/tree/main/examples). In n8n, open a new workflow, select **Import from file** in the menu, then pick your own credentials.
 
 ### 1. Send a proposal when someone asks for one
 
@@ -81,11 +82,25 @@ Each person gets their own link, so each has their own report.
 
 Turn the workflow on, and the message comes a moment after the reader leaves the page.
 
-### 3. Get a list of people to follow up with every morning
+### 3. Keep one client link up to date
+
+Import `weekly-client-report-same-link.json`. Every Monday it builds a page from your numbers and puts it behind the link your client already has, with **Replace Document**.
+
+### 4. Give each person in a Google Sheet a link of their own
+
+Import `link-per-person-from-google-sheets.json`. It reads the sheet, makes a link to your deck for each row and writes it back, so you see which investor or lead read it.
+
+### 5. Turn HTML from an AI agent into a link
+
+Import `html-page-to-link.json`. It shares the HTML of the step before as a page people open in a browser.
+
+### 6. Get a list of people to follow up with every morning
 
 1. Add a **Schedule Trigger** for 9 in the morning on weekdays.
 2. Add **ArtifactSend**, resource **Person**, operation **Get Many**, with the filter **Only People to Follow Up With Now**.
 3. Add an email or Slack node. Each item has the name, the email, the reason in `followUpWhy` and the documents they read in `files`.
+
+More ways to use the two together, with the steps, are in the [n8n guides](https://artifactsend.com/guides/n8n-integration).
 
 ## Good to know
 

@@ -1,6 +1,6 @@
 {
   "name": "n8n-nodes-artifactsend",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "n8n nodes for ArtifactSend. Share documents as links, see who read them and how far, and know when to follow up.",
   "license": "MIT",
   "homepage": "https://artifactsend.com/developers",

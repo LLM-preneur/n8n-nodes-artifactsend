@@ -1,0 +1,161 @@
+{
+  "name": "Refresh a client report every Monday, same link",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## One link that is always current\nEvery Monday the report behind your client's link is replaced. The link never changes, and each version keeps its readers.\n\n1. Share a first version in ArtifactSend, then pick it in **Replace the Report**.\n2. Swap **This Week's Numbers** for your own source, such as Google Analytics or a sheet.",
+        "height": 220,
+        "width": 640
+      },
+      "id": "note",
+      "name": "Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        20
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtDay": [
+                1
+              ],
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "id": "when",
+      "name": "Every Monday at 8",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "nums0",
+              "name": "title",
+              "value": "=Weekly report, {{ $now.toFormat('LLLL d') }}",
+              "type": "string"
+            },
+            {
+              "id": "nums1",
+              "name": "summary",
+              "value": "Search visits grew, and two new pages rank in the top ten.",
+              "type": "string"
+            },
+            {
+              "id": "nums2",
+              "name": "visits",
+              "value": 1840,
+              "type": "number"
+            },
+            {
+              "id": "nums3",
+              "name": "leads",
+              "value": 23,
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "nums",
+      "name": "This Week's Numbers",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        260,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "generateHtmlTemplate",
+        "html": "<!doctype html>\n<html>\n<head>\n<meta charset=\"utf-8\">\n<title>{{ $json.title }}</title>\n<style>body{font:16px/1.6 system-ui;max-width:680px;margin:48px auto;padding:0 20px}td{padding:8px 24px 8px 0;border-top:1px solid #ddd}</style>\n</head>\n<body>\n<h1>{{ $json.title }}</h1>\n<p>{{ $json.summary }}</p>\n<table>\n<tr><td>Visits</td><td>{{ $json.visits }}</td></tr>\n<tr><td>New leads</td><td>{{ $json.leads }}</td></tr>\n</table>\n</body>\n</html>"
+      },
+      "id": "page",
+      "name": "Build the Page",
+      "type": "n8n-nodes-base.html",
+      "typeVersion": 1.2,
+      "position": [
+        520,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "link",
+        "operation": "replace",
+        "link": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "contentType": "html",
+        "html": "={{ $json.html }}",
+        "replaceFields": {},
+        "simplify": true
+      },
+      "id": "replace",
+      "name": "Replace the Report",
+      "type": "n8n-nodes-artifactsend.artifactSend",
+      "typeVersion": 1,
+      "position": [
+        780,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Every Monday at 8": {
+      "main": [
+        [
+          {
+            "node": "This Week's Numbers",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "This Week's Numbers": {
+      "main": [
+        [
+          {
+            "node": "Build the Page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build the Page": {
+      "main": [
+        [
+          {
+            "node": "Replace the Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

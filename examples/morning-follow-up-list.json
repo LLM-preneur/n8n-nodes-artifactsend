@@ -1,0 +1,132 @@
+{
+  "name": "A list of people to follow up with every morning",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Who to write to today\nOn weekday mornings you get the people worth a note now, what they read and why.\n\n1. Pick your own credentials and your email in the last node.\n2. Turn the workflow on.",
+        "height": 220,
+        "width": 640
+      },
+      "id": "note",
+      "name": "Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        20
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 9 * * 1-5"
+            }
+          ]
+        }
+      },
+      "id": "when",
+      "name": "Weekdays at 9",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "person",
+        "operation": "getAll",
+        "returnAll": false,
+        "limit": 20,
+        "personFilters": {
+          "followUpOnly": true
+        }
+      },
+      "id": "people",
+      "name": "Get People to Follow Up With",
+      "type": "n8n-nodes-artifactsend.artifactSend",
+      "typeVersion": 1,
+      "position": [
+        260,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "options": {}
+      },
+      "id": "list",
+      "name": "Put Them in One List",
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        520,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "you@example.com",
+        "subject": "Who to follow up with today",
+        "emailType": "text",
+        "message": "={{ $json.data.map(p => `${p.name || p.email}: ${p.followUpWhy}`).join('\\n') }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "mail",
+      "name": "Send Me the List",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        780,
+        300
+      ],
+      "webhookId": "4e7c2b19-5d8a-4f36-9b0e-1a6d3c8f7e52"
+    }
+  ],
+  "connections": {
+    "Weekdays at 9": {
+      "main": [
+        [
+          {
+            "node": "Get People to Follow Up With",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get People to Follow Up With": {
+      "main": [
+        [
+          {
+            "node": "Put Them in One List",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Put Them in One List": {
+      "main": [
+        [
+          {
+            "node": "Send Me the List",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

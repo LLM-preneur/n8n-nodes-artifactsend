@@ -5,6 +5,6 @@
 	"categories": ["Communication", "Sales", "Marketing & Content"],
 	"resources": {
 		"credentialDocumentation": [{ "url": "https://artifactsend.com/developers" }],
-		"primaryDocumentation": [{ "url": "https://artifactsend.com/developers" }]
+		"primaryDocumentation": [{ "url": "https://artifactsend.com/guides/n8n-integration" }]
 	}
 }

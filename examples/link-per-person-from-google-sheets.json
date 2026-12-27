@@ -1,0 +1,152 @@
+{
+  "name": "One link per person from a Google Sheet",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Know which investor or lead read it\nEach row gets a link of its own to the same deck, written back to the sheet. Send the links with any email step.\n\n1. The sheet needs the columns **Name**, **Email** and **Link**.\n2. Pick the sheet in both Google Sheets nodes and your deck in **Create Their Link**.",
+        "height": 220,
+        "width": 700
+      },
+      "id": "note",
+      "name": "Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        20
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "start",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "options": {}
+      },
+      "id": "read",
+      "name": "Read the List",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        260,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "link",
+        "operation": "createForPerson",
+        "link": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "personName": "={{ $json.Name }}",
+        "personEmail": "={{ $json.Email }}",
+        "onlyThem": false,
+        "simplify": true
+      },
+      "id": "link",
+      "name": "Create Their Link",
+      "type": "n8n-nodes-artifactsend.artifactSend",
+      "typeVersion": 1,
+      "position": [
+        520,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Email": "={{ $('Read the List').item.json.Email }}",
+            "Link": "={{ $json.url }}"
+          },
+          "matchingColumns": [
+            "Email"
+          ],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "write",
+      "name": "Write It Back",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        780,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Read the List",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read the List": {
+      "main": [
+        [
+          {
+            "node": "Create Their Link",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Their Link": {
+      "main": [
+        [
+          {
+            "node": "Write It Back",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

@@ -120,6 +120,9 @@ async function runLink(
 	if (operation === 'share') {
 		return [shape(await share(context, i))];
 	}
+	if (operation === 'replace') {
+		return [shape(await replace(context, i))];
+	}
 	if (operation === 'getAll') {
 		const { query } = context.getNodeParameter('filters', i) as IDataObject;
 		const links = await listLinks(context, i, limitOf(context, i), String(query ?? '').trim());
@@ -154,15 +157,13 @@ async function runLink(
 	return [shape(link)];
 }
 
-async function share(context: IExecuteFunctions, i: number): Promise<IDataObject> {
+// The document itself, as the API takes it.
+async function contentBody(
+	context: IExecuteFunctions,
+	i: number,
+	fields: IDataObject,
+): Promise<IDataObject> {
 	const contentType = context.getNodeParameter('contentType', i) as string;
-	const fields = context.getNodeParameter('additionalFields', i) as IDataObject;
-	// Checked first, so a mistake in the fields is told before a large file goes up.
-	const access = accessBody(context, i, {
-		...fields,
-		access: context.getNodeParameter('access', i) as string,
-	});
-
 	const body: IDataObject = {};
 	if (contentType === 'file') {
 		const field = context.getNodeParameter('binaryPropertyName', i) as string;
@@ -170,13 +171,38 @@ async function share(context: IExecuteFunctions, i: number): Promise<IDataObject
 	} else {
 		const content = String(context.getNodeParameter(contentType, i) ?? '');
 		if (!content.trim()) {
-			throw new NodeOperationError(context.getNode(), 'There is nothing to share yet', {
+			throw new NodeOperationError(context.getNode(), 'The document is empty', {
 				itemIndex: i,
 				description: 'The content came in empty. Check the field and the step before this one.',
 			});
 		}
 		body[contentType] = content;
 	}
+	return body;
+}
+
+// New content behind the link readers already have. Links made for one person show it too.
+async function replace(context: IExecuteFunctions, i: number): Promise<IDataObject> {
+	const fields = context.getNodeParameter('replaceFields', i) as IDataObject;
+	const body = await contentBody(context, i, fields);
+	if (fields.title) body.title = fields.title;
+	const file = await artifactId(context, i);
+	return await apiRequest(context, 'PUT', `/artifacts/${file}/content`, {
+		body,
+		itemIndex: i,
+		wait: true,
+	});
+}
+
+async function share(context: IExecuteFunctions, i: number): Promise<IDataObject> {
+	const fields = context.getNodeParameter('additionalFields', i) as IDataObject;
+	// Checked first, so a mistake in the fields is told before a large file goes up.
+	const access = accessBody(context, i, {
+		...fields,
+		access: context.getNodeParameter('access', i) as string,
+	});
+
+	const body = await contentBody(context, i, fields);
 	if (fields.title) body.title = fields.title;
 	if (fields.folder) body.folder = fields.folder;
 	if (fields.prototype !== undefined) body.prototype = fields.prototype;
